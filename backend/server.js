@@ -12,8 +12,20 @@ const commentRoutes = require('./routes/comments');
 const app = express();
 
 // Middleware
+// Allow the production Vercel app plus any additional origins configured in Render.
+// CLIENT_URL may contain a comma-separated list of origins.
+const allowedOrigins = [
+  'https://reel-tube.vercel.app',
+  'http://localhost:5173',
+  ...(process.env.CLIENT_URL || '').split(',')
+].map(origin => origin.trim()).filter(Boolean);
+
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    // Requests without an Origin header (health checks/server-to-server) are allowed.
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error(`CORS blocked origin: ${origin}`));
+  },
   credentials: true
 }));
 app.use(express.json({ limit: '10mb' }));
