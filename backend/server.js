@@ -16,6 +16,7 @@ const app = express();
 // CLIENT_URL may contain a comma-separated list of origins.
 const allowedOrigins = [
   'https://reel-tube.vercel.app',
+  'https://reel-tube-frontend.onrender.com',
   'http://localhost:5173',
   ...(process.env.CLIENT_URL || '').split(',')
 ].map(origin => origin.trim()).filter(Boolean);
@@ -23,7 +24,9 @@ const allowedOrigins = [
 app.use(cors({
   origin: (origin, callback) => {
     // Requests without an Origin header (health checks/server-to-server) are allowed.
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    // Allow Vercel preview deployments for this project as well as the exact production origins.
+    const isProjectVercelPreview = /^https:\/\/reel-tube-[a-z0-9-]+-reel-tube\.vercel\.app$/i.test(origin || '');
+    if (!origin || allowedOrigins.includes(origin) || isProjectVercelPreview) return callback(null, true);
     return callback(new Error(`CORS blocked origin: ${origin}`));
   },
   credentials: true
